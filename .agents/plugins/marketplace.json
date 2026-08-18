@@ -1,0 +1,21 @@
+{
+  "name": "good-agent",
+  "interface": {
+    "displayName": "Good Agent"
+  },
+  "plugins": [
+    {
+      "name": "good-agent",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/samdesota/good-agent.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

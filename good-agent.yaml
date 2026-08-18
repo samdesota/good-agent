@@ -1,0 +1,11 @@
+# Good Agent validates every matching file after Codex runs Bash or apply_patch.
+version: 1
+
+limits:
+  - paths:
+      - scripts
+    max_lines: 500
+
+  - paths:
+      - tests
+    max_lines: 450

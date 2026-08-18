@@ -1,0 +1,24 @@
+{
+  "name": "good-agent",
+  "version": "0.1.0",
+  "description": "Enforce repository file-length policies during Codex tool use.",
+  "author": {
+    "name": "Sam DeSota",
+    "url": "https://github.com/samdesota"
+  },
+  "homepage": "https://github.com/samdesota/good-agent",
+  "repository": "https://github.com/samdesota/good-agent",
+  "license": "MIT",
+  "keywords": ["codex", "hooks", "code-quality", "loc"],
+  "interface": {
+    "displayName": "Good Agent",
+    "shortDescription": "Enforce repository LOC limits.",
+    "longDescription": "Reads good-agent.yaml in each repository and reports file-length violations to Codex after file-writing tools run.",
+    "developerName": "Sam DeSota",
+    "category": "Developer Tools",
+    "capabilities": ["Read"],
+    "defaultPrompt": [
+      "Check this repository against good-agent.yaml."
+    ]
+  }
+}

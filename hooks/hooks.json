@@ -1,0 +1,19 @@
+{
+  "description": "Enforce good-agent.yaml file-length limits after workspace writes.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$PLUGIN_ROOT/scripts/good_agent.py\" hook",
+            "commandWindows": "python \"%PLUGIN_ROOT%\\scripts\\good_agent.py\" hook",
+            "timeout": 30,
+            "statusMessage": "Checking Good Agent file-length limits"
+          }
+        ]
+      }
+    ]
+  }
+}
