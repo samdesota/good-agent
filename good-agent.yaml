@@ -3,9 +3,6 @@ version: 1
 
 limits:
   - paths:
-      - scripts
+      - "scripts/**/*.py"
+      - "tests/**/*.py"
     max_lines: 500
-
-  - paths:
-      - tests
-    max_lines: 450

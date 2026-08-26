@@ -1,0 +1,4 @@
+interface:
+  display_name: "Setup Good Agent"
+  short_description: "Configure repository source-file LOC limits"
+  default_prompt: "Use $setup-good-agent to limit TypeScript and JavaScript source files in this repository to 500 LOC."

@@ -43,9 +43,24 @@ codex plugin marketplace add samdesota/good-agent
 codex plugin add good-agent@good-agent
 ```
 
-Restart Codex, start a new task, and use `/hooks` to review and trust the Good Agent hook. Plugin hooks do not run until their current definition is trusted.
+Restart Codex and review and trust the Good Agent hook. In the Codex app, open
+Settings and select Hooks; in the CLI, use `/hooks`. Start a new task after
+trusting it. Plugin hooks do not run until their current definition is trusted.
 
 The hook automatically finds the nearest `good-agent.yaml` from the active working directory, stopping at the Git root. You do not copy the plugin into every governed repository; only the YAML policy belongs there.
+
+## Setup skill
+
+The plugin includes a `setup-good-agent` skill that knows the configuration
+schema and inspects the current repository before choosing source-file globs.
+Invoke it from a new task after installing the plugin, for example:
+
+```text
+@setup-good-agent limit TS/JS source files in this repo to 500 LOC
+```
+
+The skill preserves unrelated existing rules and avoids tests, generated files,
+dependencies, and configuration files unless you ask to include them.
 
 To pick up a newer release, refresh the Git marketplace and reinstall the plugin:
 
