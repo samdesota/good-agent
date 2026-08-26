@@ -74,4 +74,17 @@ Run the test suite:
 python3 -m unittest discover -s tests -v
 ```
 
+Run the end-to-end test against a real non-interactive Codex session:
+
+```sh
+python3 tests/e2e/run_codex_session.py
+```
+
+The E2E test requires an authenticated Codex CLI and an installed, enabled
+`good-agent@good-agent` plugin. It creates a temporary Git repository, asks Codex
+to add a four-line TypeScript file under a two-line limit, and verifies that the
+Codex JSON event stream contains the Good Agent `PostToolUse` error. It passes
+`--dangerously-bypass-hook-trust` because the repository and hook are controlled
+test fixtures; normal interactive use should review the hook with `/hooks`.
+
 Validate the plugin manifest with the `plugin-creator` validator before packaging a release.
