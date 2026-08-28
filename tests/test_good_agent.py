@@ -56,6 +56,29 @@ limits:
             with self.assertRaisesRegex(good_agent.ConfigurationError, "unknown key"):
                 good_agent.load_policy(config)
 
+    def test_policy_splits_included_and_negated_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / good_agent.CONFIG_NAME
+            config.write_text(
+                'version: 1\nlimits:\n  - paths: ["src/**/*.ts", "!**/*.test.ts"]\n'
+                "    max_lines: 500\n",
+                encoding="utf-8",
+            )
+            rule = good_agent.load_policy(config).rules[0]
+
+        self.assertEqual(rule.paths, ("src/**/*.ts",))
+        self.assertEqual(rule.excluded_paths, ("**/*.test.ts",))
+
+    def test_policy_requires_an_inclusion_path(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / good_agent.CONFIG_NAME
+            config.write_text(
+                'version: 1\nlimits:\n  - paths: ["!**/*.test.ts"]\n    max_lines: 500\n',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(good_agent.ConfigurationError, "non-negated"):
+                good_agent.load_policy(config)
+
 
 class LineCountingTests(unittest.TestCase):
     def _count(self, suffix: str, contents: str) -> int:
@@ -118,6 +141,28 @@ class MatchingTests(unittest.TestCase):
 
 
 class EnforcementTests(unittest.TestCase):
+    def test_negated_glob_excludes_colocated_test_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "src").mkdir()
+            (root / "src" / "large.ts").write_text("one\ntwo\n", encoding="utf-8")
+            (root / "src" / "large.test.ts").write_text("one\ntwo\n", encoding="utf-8")
+            config = root / good_agent.CONFIG_NAME
+            config.write_text(
+                """\
+version: 1
+limits:
+  - paths:
+      - "src/**/*.ts"
+      - "!**/*.test.ts"
+    max_lines: 1
+""",
+                encoding="utf-8",
+            )
+            violations = good_agent.check_policy(good_agent.load_policy(config))
+
+        self.assertEqual([violation.path for violation in violations], ["src/large.ts"])
+
     def test_strictest_matching_limit_wins(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

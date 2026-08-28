@@ -15,6 +15,8 @@ limits:
   - paths:
       - "src/**/*.ts"
       - "src/**/*.tsx"
+      - "!**/*.test.ts"
+      - "!**/*.test.tsx"
     max_lines: 300
 
   - paths:
@@ -25,8 +27,13 @@ limits:
 
 Each limit contains:
 
-- `paths`: one or more repository-relative files, directories, or glob patterns. Directories are checked recursively. Globs support `*`, `**`, `?`, and character classes.
+- `paths`: one or more repository-relative files, directories, or glob patterns. Directories are checked recursively. Globs support `*`, `**`, `?`, and character classes. Prefix a path with `!` to exclude matches from that rule. Each rule must contain at least one non-negated path.
 - `max_lines`: the largest allowed effective LOC count. When several rules match a file, the lowest limit wins.
+
+Negated paths are order-independent and apply only to the rule that contains
+them. For example, `"!**/*.test.ts"` excludes colocated TypeScript tests from
+that limit even when they live under `src/`. Another rule can still include
+those test files with a different limit.
 
 Effective LOC is the number of nonblank physical lines. For TypeScript files (`.ts`, `.tsx`, `.mts`, and `.cts`), static import declarations do not count. Multiline imports, `import type`, and side-effect imports are excluded; dynamic `import()` expressions and `import.meta` still count. Comments count when they occupy a nonblank line.
 

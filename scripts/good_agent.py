@@ -26,6 +26,7 @@ class ConfigurationError(ValueError):
 @dataclass(frozen=True)
 class LimitRule:
     paths: tuple[str, ...]
+    excluded_paths: tuple[str, ...]
     max_lines: int
 
 
@@ -252,9 +253,20 @@ def load_policy(config_path: Path) -> Policy:
         max_lines = raw_rule.get("max_lines")
         if isinstance(max_lines, bool) or not isinstance(max_lines, int) or max_lines < 1:
             raise ConfigurationError(f"limit {index} 'max_lines' must be a positive integer")
+        paths: list[str] = []
+        excluded_paths: list[str] = []
+        for raw_path in raw_paths:
+            is_exclusion = raw_path.startswith("!")
+            normalized = _normalize_pattern(raw_path[1:] if is_exclusion else raw_path)
+            (excluded_paths if is_exclusion else paths).append(normalized)
+        if not paths:
+            raise ConfigurationError(
+                f"limit {index} 'paths' must include at least one non-negated path"
+            )
         rules.append(
             LimitRule(
-                paths=tuple(_normalize_pattern(path) for path in raw_paths),
+                paths=tuple(paths),
+                excluded_paths=tuple(excluded_paths),
                 max_lines=max_lines,
             )
         )
@@ -323,6 +335,14 @@ def _matches_pattern(relative_path: str, pattern: str, root: Path) -> bool:
             return relative_path == pattern or relative_path.startswith(pattern + "/")
         return relative_path == pattern
     return bool(_glob_regex(pattern).match(relative_path))
+
+
+def _matches_rule(relative_path: str, rule: LimitRule, root: Path) -> bool:
+    included = any(_matches_pattern(relative_path, pattern, root) for pattern in rule.paths)
+    excluded = any(
+        _matches_pattern(relative_path, pattern, root) for pattern in rule.excluded_paths
+    )
+    return included and not excluded
 
 
 def _is_static_import_start(line: str) -> bool:
@@ -438,7 +458,7 @@ def check_policy(policy: Policy) -> list[Violation]:
         matching_limits = [
             rule.max_lines
             for rule in policy.rules
-            if any(_matches_pattern(relative, pattern, policy.root) for pattern in rule.paths)
+            if _matches_rule(relative, rule, policy.root)
         ]
         if matching_limits:
             limits_by_path[relative] = min(matching_limits)
